@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f4ed" />
+    <title>PotholeAI · Road surface inspection</title>
+    <meta
+      name="description"
+      content="Inspect a Bengaluru road photograph or run Punnam Sathyadeep Reddy’s YOLOv8 pothole detector on your own photos and video clips."
+    />
+    <meta property="og:title" content="PotholeAI · Road surface inspection" />
+    <meta
+      property="og:image"
+      content="https://huggingface.co/spaces/sathyadeepreddy/potholeai-sathyadeepreddy/resolve/main/assets/bengaluru.jpg"
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="detector.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#inspection">Skip to inspection</a>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="#top"
+          ><img
+            src="assets/mark.svg"
+            width="38"
+            height="38"
+            alt=""
+          />PotholeAI</a
+        >
+        <nav aria-label="Primary">
+          <a href="#inspection">Inspection</a><a href="#notes">Field notes</a
+          ><a
+            class="repo"
+            href="https://github.com/sathyadeepreddy/Road-Pothole-detection-based-on-crowdsourced-data-and-extended-mask-R-CNN"
+            >GitHub ↗︎</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero">
+        <div class="intro">
+          <p class="kicker"><i></i> Road surface inspection</p>
+          <h1>A closer look<br />at the road.</h1>
+          <p class="lede">
+            Find potential potholes in a street photo or dashcam clip. Inspect
+            each marked patch and see how confident the model was.
+          </p>
+          <a class="primary" href="#inspection"
+            >Open the inspector <span aria-hidden="true">↘︎</span></a
+          >
+          <div class="byline">
+            <b>Built by Punnam Sathyadeep Reddy</b
+            ><span>Computer vision project · YOLOv8</span>
+          </div>
+        </div>
+        <figure class="plate">
+          <div class="platehead">
+            <span><i></i> Field photograph</span><span>Bengaluru, India</span>
+          </div>
+          <div class="photobox">
+            <img
+              src="assets/bengaluru.jpg"
+              alt="Exposed gravel in a pothole beside a Bengaluru kerb"
+              width="964"
+              height="771"
+            />
+            <div
+              id="overlay"
+              data-label="Pothole · 57%"
+              aria-label="Selected model prediction, 57 percent confidence"
+            ></div>
+          </div>
+          <figcaption>
+            <span>Kerbside surface damage</span
+            ><button id="viewMarks" type="button" aria-pressed="true">
+              Hide mark
+            </button>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="work" id="inspection">
+        <div class="wrap">
+          <p class="kicker"><i></i> Inspection desk</p>
+          <h2>Inspect a road surface.</h2>
+          <p class="desc">
+            Start with the field photograph or choose a file from your device.
+          </p>
+          <div class="desk">
+            <fieldset id="controls">
+              <legend>Inspection settings</legend>
+              <label class="title" for="media">Source media</label
+              ><input
+                type="file"
+                id="media"
+                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+              />
+              <div class="upload" id="drop">
+                <button id="browse" type="button">
+                  Choose a file <span aria-hidden="true">↑</span></button
+                ><span>or drop a photo or video here</span>
+              </div>
+              <div class="selection">
+                <span id="name">Bengaluru sample photograph</span
+                ><button id="sample" type="button" hidden>Use sample</button>
+              </div>
+              <label class="title" for="threshold"
+                >Minimum confidence <output id="percent">25%</output></label
+              ><input
+                type="range"
+                id="threshold"
+                min="5"
+                max="95"
+                step="5"
+                value="25"
+              />
+              <div id="videoOptions" hidden>
+                <label
+                  >Sample every
+                  <select id="interval">
+                    <option value="1">1 second</option>
+                    <option value="2">2 seconds</option>
+                    <option value="5">5 seconds</option>
+                  </select></label
+                ><label
+                  >Frame limit
+                  <select id="limit">
+                    <option>5</option>
+                    <option>10</option>
+                    <option>20</option>
+                  </select></label
+                >
+              </div>
+              <button id="run" class="primary" type="button">
+                Run detection <span aria-hidden="true">→</span>
+              </button>
+              <p class="fine">
+                Your media stays in this browser. The first run downloads the
+                model (about 45 MB).
+              </p>
+            </fieldset>
+            <article class="review">
+              <div class="reviewbar">
+                <strong>Inspection preview</strong
+                ><span id="stage">Original</span>
+              </div>
+              <div class="screen">
+                <img
+                  id="preview"
+                  src="assets/bengaluru.jpg"
+                  alt="Selected road photograph"
+                /><video id="clip" controls playsinline hidden></video>
+              </div>
+              <p id="status" role="status">
+                Ready to inspect the sample photograph.
+              </p>
+              <div id="results" hidden>
+                <label id="framesLabel" hidden
+                  >Sampled frame
+                  <select id="frames"></select
+                ></label>
+                <p id="scores"></p>
+                <div class="downloads">
+                  <a id="saveImage" download="pothole-inspection.jpg"
+                    >Save marked image ↓</a
+                  ><button id="saveJson">Download report ↓</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="wrap notes" id="notes">
+        <div>
+          <p class="kicker"><i></i> Field notes</p>
+          <h2 id="noteTitle">Read the marks.<br />Check the surface.</h2>
+        </div>
+        <div>
+          <details open>
+            <summary>What does a box mean?</summary>
+            <p>
+              Each box marks a patch the detector identified as a possible
+              pothole. Shadows, puddles and repairs can look similar. Compare
+              the mark with the original photograph.
+            </p>
+          </details>
+          <details>
+            <summary>How does the confidence setting work?</summary>
+            <p>
+              Raise the minimum to show fewer, stronger predictions. Lower it to
+              include uncertain patches. Run the detector again after changing
+              it.
+            </p>
+          </details>
+          <details>
+            <summary>How are video clips inspected?</summary>
+            <p>
+              The browser samples frames at your chosen interval. You can
+              inspect each frame separately. A pothole visible in several frames
+              can appear several times in the report.
+            </p>
+          </details>
+          <details>
+            <summary>What goes into the report?</summary>
+            <p>
+              The JSON file records the source name, confidence setting,
+              bounding box coordinates in pixels and scores. Video reports also
+              include the time of each sampled frame.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <span>PotholeAI · Punnam Sathyadeep Reddy</span
+        ><a
+          href="https://commons.wikimedia.org/wiki/File:Potholes_in_Bengaluru_road.jpg"
+          >Field photograph credit ↗︎</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
